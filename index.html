@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>未来工场 C2M 平台超级运营看板</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Noto Sans SC', sans-serif; background-color: #f8fafc; }
+        .font-serif { font-family: 'Noto Serif SC', serif; }
+        
+        /* 动态选项卡样式 */
+        .tab-btn { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .tab-active { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        
+        /* 内容淡入动画 */
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* 自定义滚动条 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* 信纸样式 (营销文案用) */
+        .letter-paper {
+            background-color: #fffbf0;
+            background-image: linear-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 100% 2rem;
+            line-height: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 财务表格样式 */
+        .data-table th { position: sticky; top: 0; background-color: #f8fafc; z-index: 10; font-weight: 500; color: #64748b; font-size: 12px; text-transform: uppercase; border-bottom: 1px solid #e2e8f0; padding: 12px 16px; }
+        .data-table td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; color: #334155; font-size: 13px; vertical-align: middle; }
+        .data-table tr:hover td { background-color: #eff6ff; }
+        
+        input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- 顶部全局导航 -->
+    <nav class="bg-slate-900 text-white shadow-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-lg">
+                        <i class="fa-solid fa-cube text-white text-lg"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-bold text-xl tracking-wider leading-none">未来工场</span>
+                        <span class="text-xs text-blue-400 font-light tracking-widest">C2M 运营中台 v5.0 (集成版)</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center gap-6 text-sm">
+                    <span class="px-3 py-1 bg-blue-600/20 text-blue-300 rounded-full border border-blue-500/30 text-xs flex items-center gap-1">
+                        <i class="fa-solid fa-cloud text-[10px]"></i> 运营模式：Beta
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主体内容 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+        
+        <!-- 模块一：全景流程图 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-project-diagram text-blue-500"></i> 平台业务全局架构
+                </h2>
+                <button onclick="document.getElementById('mermaid-container').classList.toggle('hidden')" class="text-xs text-slate-500 hover:text-blue-500 transition border border-slate-200 px-3 py-1 rounded">折叠 / 展开图表</button>
+            </div>
+            <div id="mermaid-container" class="mermaid overflow-x-auto text-center flex justify-center bg-slate-50 rounded-xl p-4">
+graph TD
+    classDef user fill:#eff6ff,stroke:#3b82f6,stroke-width:2px,rx:5;
+    classDef platform fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,rx:5;
+    classDef farm fill:#f0fdf4,stroke:#22c55e,stroke-width:2px,rx:5;
+    classDef resource fill:#fff1f2,stroke:#f43f5e,stroke-width:2px,rx:5;
+
+    subgraph Resources [核心资产：模型资源库]
+        direction TB
+        R_Safe[公有领域/博物馆]
+        R_AI[AI生成接口]
+    end
+
+    subgraph UserSide [用户端：神笔马良]
+        direction TB
+        U_Create([孩子: 涂鸦/创作]) 
+        U_Order[家长: 下单/支付]
+    end
+
+    subgraph PlatformSide [平台端：智能中枢]
+        direction TB
+        Order_In(订单接入与财务分润)
+    end
+
+    subgraph FarmSide [供应端：认证农场]
+        direction TB
+        Farm_Pool[山西智博 / 台州领科]
+        Process_Print[接单生产] --> Process_Ship[回填物流]
+    end
+
+    R_Safe & R_AI -->|内容赋能| U_Create
+    U_Create -->|生成模型| U_Order
+    U_Order --> Order_In --> Farm_Pool
+    Farm_Pool --> Process_Print
+    Process_Ship -->|快递发货| U_Create
+
+    class U_Create,U_Order user;
+    class Order_In platform;
+    class Farm_Pool,Process_Print,Process_Ship farm;
+    class R_Safe,R_AI resource;
+            </div>
+        </section>
+
+        <!-- 模块二：核心文档与操作库 (Tabs) -->
+        <section>
+            <div class="flex items-center gap-3 mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">运营策略与执行终端</h2>
+                <div class="h-px bg-slate-200 flex-1"></div>
+            </div>
+
+            <!-- Tab 导航 (6宫格) -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
+                <button onclick="window.switchMainTab('strategy')" id="tab-strategy" class="tab-btn bg-white border border-slate-200 p-4 rounded-xl text-left hover:bg-blue-50 group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-blue-100 rounded-bl-full -mr-8 -mt-8 opacity-50 group-hover:scale-110 transition"></div>
+                    <i class="fa-solid fa-chess text-blue-500 text-xl mb-2 block"></i>
+                    <div class="font-bold text-slate-700">1. 运营策略</div>
+                    <div class="text-xs text-slate-400 mt-1">全局商业逻辑</div>
+                </button>
+
+                <button onclick="window.switchMainTab('resources')" id="tab-resources" class="tab-btn bg-white border border-slate-200 p-4 rounded-xl text-left hover:bg-rose-50 group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-rose-100 rounded-bl-full -mr-8 -mt-8 opacity-50 group-hover:scale-110 transition"></div>
+                    <i class="fa-solid fa-shapes text-rose-500 text-xl mb-2 block"></i>
+                    <div class="font-bold text-slate-700">2. 模型资源库</div>
+                    <div class="text-xs text-slate-400 mt-1">免费 & 版权安全</div>
+                </button>
+
+                <button onclick="window.switchMainTab('sop')" id="tab-sop" class="tab-btn bg-white border border-slate-200 p-4 rounded-xl text-left hover:bg-green-50 group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-green-100 rounded-bl-full -mr-8 -mt-8 opacity-50 group-hover:scale-110 transition"></div>
+                    <i class="fa-solid fa-clipboard-check text-green-500 text-xl mb-2 block"></i>
+                    <div class="font-bold text-slate-700">3. 农场 SOP</div>
+                    <div class="text-xs text-slate-400 mt-1">生产标准作业程序</div>
+                </button>
+
+                <button onclick="window.switchMainTab('prd')" id="tab-prd" class="tab-btn bg-white border border-slate-200 p-4 rounded-xl text-left hover:bg-amber-50 group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-amber-100 rounded-bl-full -mr-8 -mt-8 opacity-50 group-hover:scale-110 transition"></div>
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-500 text-xl mb-2 block"></i>
+                    <div class="font-bold text-slate-700">4. 神笔马良 PRD</div>
+                    <div class="text-xs text-slate-400 mt-1">核心功能定义</div>
+                </button>
+
+                <button onclick="window.switchMainTab('marketing')" id="tab-marketing" class="tab-btn bg-white border border-slate-200 p-4 rounded-xl text-left hover:bg-purple-50 group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-purple-100 rounded-bl-full -mr-8 -mt-8 opacity-50 group-hover:scale-110 transition"></div>
+                    <i class="fa-solid fa-envelope-open-text text-purple-500 text-xl mb-2 block"></i>
+                    <div class="font-bold text-slate-700">5. 营销文案</div>
+                    <div class="text-xs text-slate-400 mt-1">致家长的一封信</div>
+                </button>
+
+                <!-- 核心：数据看板入口 -->
+                <button onclick="window.switchMainTab('finance')" id="tab-finance" class="tab-btn bg-white border border-slate-200 p-4 rounded-xl text-left hover:bg-cyan-50 group relative overflow-hidden ring-1 ring-transparent hover:ring-cyan-300">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-cyan-100 rounded-bl-full -mr-8 -mt-8 opacity-80 group-hover:scale-125 transition duration-500"></div>
+                    <i class="fa-solid fa-laptop-code text-cyan-600 text-xl mb-2 block relative z-10"></i>
+                    <div class="font-bold text-slate-800 relative z-10">6. 未来工场数据看板</div>
+                    <div class="text-xs text-cyan-700 font-medium mt-1 relative z-10">点击展开完整后台界面 <i class="fa-solid fa-arrow-right ml-1"></i></div>
+                </button>
+            </div>
+
+            <!-- 内容展示区 -->
+            <div id="content-container" class="bg-white rounded-2xl shadow-lg border border-slate-100 min-h-[500px] overflow-hidden">
+                <!-- 动态内容将被注入这里 -->
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer class="border-t border-slate-200 pt-8 pb-12 text-center mt-12">
+            <p class="text-slate-400 text-sm">© 2024 未来工场 C2M Platform Strategy & Operation Dashboard.</p>
+        </footer>
+
+    </main>
+
+    <!-- 模态框：新建下单 (全局挂载) -->
+    <div id="orderModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 modal-overlay backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col modal-content">
+            <div class="flex justify-between items-center p-5 border-b border-slate-100 bg-emerald-50">
+                <h3 class="text-lg font-bold flex items-center gap-2 text-emerald-800">
+                    <i class="fa-solid fa-file-circle-plus"></i> 新建订单并分配农场
+                </h3>
+                <button onclick="window.closeOrderModal()" class="text-emerald-400 hover:text-emerald-700 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            
+            <div class="p-6 space-y-4 overflow-y-auto max-h-[70vh]">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">1. 模型名称 <span class="text-red-500">*</span></label>
+                    <input type="text" id="newModelName" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="例如：定制高达模型">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">2. 图纸/原型下载链接 <span class="text-red-500">*</span></label>
+                    <input type="text" id="newDownloadLink" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="http://网盘链接...">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">3. 订单类型</label>
+                        <select id="newType" onchange="document.getElementById('newFarm').value = this.value === '付费' ? '台州领科' : '山西智博'" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                            <option value="付费">付费订单 (盈利)</option>
+                            <option value="免费">免费订单 (售后/福利)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">4. 指定承接农场</label>
+                        <select id="newFarm" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                            <option value="台州领科">台州领科 (付费/复杂)</option>
+                            <option value="山西智博">山西智博 (免费/简单)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">5. 销售收入 (选填)</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2.5 text-slate-400">¥</span>
+                            <input type="number" id="newUnitPrice" class="w-full border border-slate-300 rounded-lg p-2.5 pl-7 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="0.00">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">6. 农场结算价 (选填)</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2.5 text-slate-400">¥</span>
+                            <input type="number" id="newCostPrice" class="w-full border border-slate-300 rounded-lg p-2.5 pl-7 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="不填按70%估算">
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">7. 制作要求/属性描述 (选填)</label>
+                    <input type="text" id="newComplexity" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="例如：需打磨、加厚打印、白色材料等">
+                </div>
+            </div>
+            
+            <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-end gap-3">
+                <button onclick="window.closeOrderModal()" class="px-5 py-2 text-sm text-slate-600 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg font-medium transition-colors">取消</button>
+                <button onclick="window.submitNewOrder()" class="px-5 py-2 text-sm bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-bold flex items-center gap-2 shadow-sm transition-all">
+                    <i class="fa-solid fa-check"></i> 确认下发
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 隐藏的 CSV 导入框 -->
+    <input type="file" id="csvInput" accept=".csv,.txt" class="hidden" onchange="window.handleImport(this)">
+
+    <!-- Firebase 模块 -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true, theme: 'default', fontFamily: 'Noto Sans SC' });
+
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+        import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+        let db, docRef;
+
+        window.initFirebase = async () => {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    console.log("Local Mode: No Firebase config.");
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                docRef = doc(db, 'artifacts', appId, 'public', 'data', 'orders', 'master_list');
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        onSnapshot(docRef, (snapshot) => {
+                            if (snapshot.exists()) {
+                                const data = snapshot.data();
+                                if (data.items) {
+                                    window.state.orders = data.items;
+                                    window.refreshActiveView(); // 有数据更新时刷新 UI
+                                }
+                            } else {
+                                setDoc(docRef, { items: window.state.orders }); // 写入种子数据
+                            }
+                        });
+                    }
+                });
+            } catch(e) {
+                console.error("Firebase init failed", e);
+            }
+        };
+
+        window.saveToCloud = async (newData) => {
+            window.state.orders = newData;
+            window.refreshActiveView(); // 乐观更新UI
+            
+            const cloudStatus = document.getElementById('cloud-sync-status');
+            if (docRef) {
+                if (cloudStatus) cloudStatus.innerHTML = '<i class="fa-solid fa-arrows-rotate animate-spin text-amber-400"></i> 云端同步中...';
+                try {
+                    await setDoc(docRef, { items: newData });
+                    if (cloudStatus) cloudStatus.innerHTML = '<i class="fa-solid fa-cloud text-emerald-400"></i> 云端已连接';
+                } catch(e) {
+                    console.error("保存失败:", e);
+                    if (cloudStatus) cloudStatus.innerHTML = '<i class="fa-solid fa-cloud-xmark text-red-500"></i> 同步失败';
+                }
+            }
+        };
+
+        setTimeout(window.initFirebase, 100);
+    </script>
+
+    <!-- 核心全局状态与业务逻辑 -->
+    <script>
+        // ----------------- 1. 全局状态 -----------------
+        window.state = {
+            activeMainTab: 'strategy',      // 外层大 Tab (1-6)
+            activeFinanceTab: 'master',     // 内层财务子 Tab (master, paid, zhibo_all...)
+            orders: [
+                { id: "1001", orderDate: "2023-10-27", previewImg: "https://via.placeholder.com/50?text=Dragon", modelName: "示例数据-龙形摆件", downloadLink: "http://example.com", type: "付费", complexity: "复杂", unitPrice: 58.00, costPrice: 45.00, status: "待打印", farm: "台州领科", tracking: "", isProblem: false, note: "演示数据" },
+                { id: "ORD-8893", orderDate: "2024-05-12", previewImg: "", modelName: "博物馆-维纳斯(大)", downloadLink: "http://example.com", type: "付费", complexity: "高精度, 需打磨", unitPrice: 128.00, costPrice: 76.80, status: "生产中", farm: "台州领科", tracking: "", isProblem: false, note: "" },
+                { id: "ORD-8896", orderDate: "2024-05-10", previewImg: "", modelName: "STEM教育-齿轮组", downloadLink: "http://example.com", type: "免费", complexity: "简单", unitPrice: 156.00, costPrice: 93.60, status: "已发货", farm: "山西智博", tracking: "SF123456789", isProblem: false, note: "" },
+                { id: "ORD-8891", orderDate: "2024-05-09", previewImg: "", modelName: "神笔马良-汽车(悬空无法打印)", downloadLink: "http://example.com", type: "付费", complexity: "复杂", unitPrice: 68.00, costPrice: 0.00, status: "问题件", farm: "台州领科", tracking: "", isProblem: true, note: "无支撑无法打" }
+            ]
+        };
+
+        // ----------------- 2. 静态文档配置 -----------------
+        const staticDocs = {
+            strategy: {
+                color: 'blue',
+                html: `
+                    <div class="p-8 fade-in">
+                        <h3 class="text-2xl font-bold text-blue-800 mb-6 border-l-4 border-blue-500 pl-4">全局商业模式运营策略</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+                            <div class="bg-slate-50 p-6 rounded-xl border border-slate-100">
+                                <h4 class="font-bold text-lg mb-4 flex items-center text-slate-700"><i class="fa-solid fa-truck-fast mr-2 text-blue-500"></i>一、订单与供应链</h4>
+                                <ul class="space-y-4 text-sm text-slate-600">
+                                    <li class="flex gap-3"><span class="bg-blue-100 text-blue-600 px-2 py-0.5 rounded text-xs font-bold h-fit mt-0.5">准入</span> <div><strong>农场分级体系</strong>：环保耗材认证(PLA)、精度认证。</div></li>
+                                    <li class="flex gap-3"><span class="bg-blue-100 text-blue-600 px-2 py-0.5 rounded text-xs font-bold h-fit mt-0.5">调度</span> <div><strong>智能派单算法</strong>：基于地理位置、负载均衡匹配。</div></li>
+                                    <li class="flex gap-3"><span class="bg-blue-100 text-blue-600 px-2 py-0.5 rounded text-xs font-bold h-fit mt-0.5">透明</span> <div><strong>云监工与质检</strong>：发货前AI+人工双重审图。</div></li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 p-6 rounded-xl border border-slate-100">
+                                <h4 class="font-bold text-lg mb-4 flex items-center text-slate-700"><i class="fa-solid fa-rocket mr-2 text-rose-500"></i>二、用户增长</h4>
+                                <ul class="space-y-4 text-sm text-slate-600">
+                                    <li class="flex gap-3"><span class="bg-rose-100 text-rose-600 px-2 py-0.5 rounded text-xs font-bold h-fit mt-0.5">孩子</span> <div><strong>造物主成就感</strong>：“神笔马良”玩法(画变3D)。</div></li>
+                                    <li class="flex gap-3"><span class="bg-rose-100 text-rose-600 px-2 py-0.5 rounded text-xs font-bold h-fit mt-0.5">家长</span> <div><strong>教育闭环</strong>：消费转化为“教学成果实体化”。</div></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            resources: {
+                color: 'rose',
+                html: `
+                    <div class="p-8 fade-in">
+                        <div class="flex justify-between items-center mb-6 border-b border-rose-100 pb-4">
+                            <h3 class="text-2xl font-bold text-rose-800 border-l-4 border-rose-500 pl-4">免费 & 商用安全 3D 模型资源库</h3>
+                            <div class="text-sm bg-rose-50 text-rose-600 px-3 py-1 rounded-full"><i class="fa-solid fa-shield-cat mr-1"></i>版权红线：严禁使用 Non-Commercial (NC)</div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                            <div class="border border-slate-200 rounded-xl p-5 hover:shadow-md transition">
+                                <h4 class="font-bold text-slate-700 mb-3 flex items-center"><i class="fa-solid fa-landmark mr-2 text-rose-400"></i>家中博物馆 (CC0)</h4>
+                                <ul class="space-y-2 text-sm text-slate-600 list-disc list-inside">
+                                    <li><a href="https://3d.si.edu/" target="_blank" class="text-blue-600 hover:underline">Smithsonian 3D (史密森尼)</a></li>
+                                    <li><a href="https://nasa3d.arc.nasa.gov/" target="_blank" class="text-blue-600 hover:underline">NASA 3D Resources</a></li>
+                                </ul>
+                            </div>
+                            <div class="border border-slate-200 rounded-xl p-5 hover:shadow-md transition">
+                                <h4 class="font-bold text-slate-700 mb-3 flex items-center"><i class="fa-solid fa-wand-magic-sparkles mr-2 text-rose-400"></i>参数化生成 & AI</h4>
+                                <ul class="space-y-2 text-sm text-slate-600 list-disc list-inside">
+                                    <li><a href="https://itslitho.com/" target="_blank" class="text-blue-600 hover:underline">ItsLitho (光影浮雕灯)</a></li>
+                                    <li><a href="https://www.meshy.ai/" target="_blank" class="text-blue-600 hover:underline">Meshy AI (Text/Image to 3D)</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            sop: { color: 'green', html: '<div class="p-8 fade-in"><h3 class="text-2xl font-bold text-green-800 border-l-4 border-green-500 pl-4 mb-6">农场标准作业程序 (SOP)</h3><div class="bg-slate-50 p-6 rounded-xl text-slate-700 text-sm leading-relaxed space-y-4"><p><strong>1. 耗材红线：</strong>必须使用指定品牌 PLA，严禁使用含有毒气味的 ABS。存储湿度控制在20%以下。</p><p><strong>2. 生产监控：</strong>首层生死线。前15分钟必须人工或监控值守，出现翘边立即终止重打，不得抱有侥幸心理。</p><p><strong>3. 后处理：</strong>去支撑严禁暴力掰断，支撑接触面需用400目以上砂纸打磨，确保交付给儿童时无锐角。</p></div></div>' },
+            prd: { color: 'amber', html: '<div class="p-8 fade-in"><h3 class="text-2xl font-bold text-amber-800 border-l-4 border-amber-500 pl-4 mb-6">产品需求文档：神笔马良</h3><div class="bg-slate-50 p-6 rounded-xl text-slate-700 text-sm leading-relaxed space-y-4"><p><strong>功能定位：</strong>利用 AI 接口将儿童2D涂鸦转化为3D模型，是获客的核心入口。</p><p><strong>加载情感化设计：</strong>废弃传统的进度条，文案修改为“AI魔法师正在注入生命能量...”，配合星光粒子特效缓解等待焦虑。</p><p><strong>失败处理对策：</strong>若生成结构不可打印（如腿太细），后台拦截并提示用户“它的腿太细站不住，我们要不要给它加粗一点？”引导参数化重构。</p></div></div>' },
+            marketing: { color: 'purple', html: '<div class="p-8 fade-in"><h3 class="text-2xl font-bold text-purple-800 border-l-4 border-purple-500 pl-4 mb-6">营销文案：致家长的一封信</h3><div class="max-w-2xl mx-auto letter-paper p-8 text-slate-700 font-serif"><h1 class="text-xl font-bold text-center mb-6 text-slate-900">别让孩子的想象力，只停留在废纸篓里。</h1><p class="mb-4">亲爱的家长：您是否遇到过这样的场景？孩子兴奋地跑过来，举着一张画得歪歪扭扭的纸说：“这是我发明的飞船！”</p><p class="mb-4">一周后，这张画可能因为受潮，最终被扔进了废纸篓。那一刻，被扔掉的是孩子稍纵即逝的“创造力火花”。</p><p class="mb-4">我们是未来工场，我们想把孩子笔下平面的画，变成手中立体的真家伙。当孩子看到自己的想法变成现实，这种“我能创造万物”的自信，是任何玩具无法给予的。</p><p class="font-bold text-purple-700 text-center mt-8">点击下方链接，上传孩子的一张涂鸦，见证魔法时刻。</p></div></div>' }
+        };
+
+        // 内部财务导航配置表
+        const financeNavConfig = {
+            'master': { title: '数据总池 (Live)', sub: '全盘管理明细', showKPI: true, cols: 'all' },
+            'paid': { title: '利润中心 (付费)', sub: '盈利订单核算', showKPI: true, cols: 'fin' },
+            'free': { title: '成本中心 (免费)', sub: '营销/售后支出', showKPI: true, cols: 'fin' },
+            'zhibo_all': { title: '山西智博农场', sub: '全部派单记录', showKPI: false, cols: 'farm_all' },
+            'zhibo_printing': { title: '山西智博农场', sub: '🔥 待处理任务板', showKPI: false, cols: 'farm_action' },
+            'zhibo_shipped': { title: '山西智博农场', sub: '🚚 发货对账清单', showKPI: false, cols: 'farm_history' },
+            'lingke_all': { title: '台州领科农场', sub: '全部派单记录', showKPI: false, cols: 'farm_all' },
+            'lingke_printing': { title: '台州领科农场', sub: '🔥 待处理任务板', showKPI: false, cols: 'farm_action' },
+            'lingke_shipped': { title: '台州领科农场', sub: '🚚 发货对账清单', showKPI: false, cols: 'farm_history' }
+        };
+
+        // ----------------- 3. 核心视图渲染控制 -----------------
+        window.switchMainTab = function(tabId) {
+            window.state.activeMainTab = tabId;
+            
+            // 外层导航激活状态
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const color = btn.id.split('-')[1] === 'finance' ? 'cyan' : staticDocs[btn.id.split('-')[1]]?.color || 'blue';
+                if (btn.id === `tab-${tabId}`) {
+                    btn.classList.add('tab-active', `border-${color}-500`, 'ring-1', `ring-${color}-500`);
+                    btn.classList.remove('border-slate-200');
+                } else {
+                    btn.classList.remove('tab-active', 'ring-1');
+                    btn.classList.add('border-slate-200');
+                    btn.className = btn.className.replace(/border-[a-z]+-500/g, '').replace(/ring-[a-z]+-500/g, '');
+                }
+            });
+
+            window.refreshActiveView();
+        };
+
+        window.switchFinanceTab = function(subTabId) {
+            window.state.activeFinanceTab = subTabId;
+            window.refreshActiveView();
+        };
+
+        // 获取经过筛选的财务数据
+        function getFilteredOrders() {
+            const all = window.state.orders;
+            const zhibo = all.filter(o => o.farm === '山西智博');
+            const lingke = all.filter(o => o.farm === '台州领科');
+            const tab = window.state.activeFinanceTab;
+
+            if (tab === 'master') return all;
+            if (tab === 'paid') return all.filter(o => o.type === '付费');
+            if (tab === 'free') return all.filter(o => o.type === '免费');
+            if (tab === 'zhibo_all') return zhibo;
+            if (tab === 'zhibo_printing') return zhibo.filter(o => ['待打印', '运损补打', '生产中', '问题件'].includes(o.status));
+            if (tab === 'zhibo_shipped') return zhibo.filter(o => ['已发货', '运输中'].includes(o.status));
+            if (tab === 'lingke_all') return lingke;
+            if (tab === 'lingke_printing') return lingke.filter(o => ['待打印', '运损补打', '生产中', '问题件'].includes(o.status));
+            if (tab === 'lingke_shipped') return lingke.filter(o => ['已发货', '运输中'].includes(o.status));
+            return all;
+        }
+
+        // 大量 HTML 生成逻辑：渲染复杂的第6个 Tab (内部Dashboard)
+        function generateFinanceDashboardHTML() {
+            const fTab = window.state.activeFinanceTab;
+            const conf = financeNavConfig[fTab];
+            const data = getFilteredOrders();
+            
+            // 侧边栏菜单生成辅助
+            const allOrders = window.state.orders;
+            const cntZbAll = allOrders.filter(o => o.farm === '山西智博').length;
+            const cntZbPrt = allOrders.filter(o => o.farm === '山西智博' && ['待打印', '运损补打', '生产中', '问题件'].includes(o.status)).length;
+            const cntLkAll = allOrders.filter(o => o.farm === '台州领科').length;
+            const cntLkPrt = allOrders.filter(o => o.farm === '台州领科' && ['待打印', '运损补打', '生产中', '问题件'].includes(o.status)).length;
+
+            const btnClass = (id) => fTab === id ? 'bg-blue-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200';
+            const subBtnClass = (id) => fTab === id ? 'bg-slate-800 text-white font-bold' : 'text-slate-500 hover:text-slate-300';
+
+            // KPI计算
+            const rev = data.reduce((s, o) => s + (o.unitPrice || 0), 0);
+            const cost = data.reduce((s, o) => s + (o.costPrice || 0), 0);
+            const prof = rev - cost;
+
+            // 智能列对齐类
+            const getAlignClass = (id) => {
+                if(['rev','cost','prof'].includes(id)) return 'text-right';
+                if(['pre','type','status','farm','act'].includes(id)) return 'text-center';
+                return 'text-left';
+            };
+
+            // 表格生成
+            let ths = '', tbody = '', tfoot = '';
+            
+            // 列定义：所有可能出现的列
+            const colDefs = [
+                { id: 'id', lbl: '订单编号' }, { id: 'pre', lbl: '预览' }, { id: 'date', lbl: '下发日期' }, 
+                { id: 'name', lbl: '模型名称' }, { id: 'req', lbl: '制作要求' }, { id: 'dl', lbl: '图纸/原型提取' }, 
+                { id: 'type', lbl: '类型' }, { id: 'rev', lbl: '销售额(营收)' }, { id: 'cost', lbl: '支付农场款' }, 
+                { id: 'prof', lbl: '净利润' }, { id: 'status', lbl: '生产状态' }, { id: 'farm', lbl: '承接农场' }, 
+                { id: 'track', lbl: '发货物流单号' }, { id: 'note', lbl: '备注' }, { id: 'act', lbl: '操作' }
+            ];
+            
+            let activeCols = colDefs;
+            if (conf.cols === 'farm_action') activeCols = colDefs.filter(c => !['rev','prof','type','farm'].includes(c.id));
+            else if (conf.cols === 'farm_history') activeCols = colDefs.filter(c => !['rev','prof','type','dl','req','act','farm'].includes(c.id));
+            else if (conf.cols === 'farm_all') activeCols = colDefs.filter(c => !['rev','prof','type'].includes(c.id));
+            else if (conf.cols === 'fin') activeCols = colDefs.filter(c => !['pre','dl','act','track','note'].includes(c.id));
+
+            ths = activeCols.map(c => `<th class="whitespace-nowrap ${getAlignClass(c.id)}">${c.lbl}</th>`).join('');
+
+            if(data.length === 0) {
+                tbody = `<tr><td colspan="${activeCols.length}" class="text-center py-10 text-slate-400">列表暂无数据</td></tr>`;
+            } else {
+                tbody = data.map(o => {
+                    let stBadge = "bg-slate-100 text-slate-600";
+                    if(o.status.includes('待打印')) stBadge = "bg-amber-100 text-amber-700 animate-pulse";
+                    else if(o.status.includes('生产中')) stBadge = "bg-blue-100 text-blue-700";
+                    else if(o.status.includes('发货')||o.status.includes('运输')) stBadge = "bg-emerald-100 text-emerald-700";
+                    else if(o.status.includes('问题')||o.status.includes('运损')||o.status.includes('退款')) stBadge = "bg-red-100 text-red-700";
+
+                    const oProf = (o.unitPrice||0) - (o.costPrice||0);
+                    
+                    let tr = '<tr class="group">';
+                    activeCols.forEach(c => {
+                        tr += `<td class="${getAlignClass(c.id)}">`;
+                        if(c.id==='id') tr+=`<span class="font-mono text-slate-500">${o.id}</span>`;
+                        else if(c.id==='pre') tr+=`<div class="w-8 h-8 bg-slate-200 rounded flex items-center justify-center text-xs overflow-hidden mx-auto">${o.previewImg?`<img src="${o.previewImg}" class="w-full h-full object-cover">`:'<i class="fa-solid fa-image text-slate-400"></i>'}</div>`;
+                        else if(c.id==='date') tr+=`<span class="text-xs text-slate-500">${o.orderDate}</span>`;
+                        else if(c.id==='name') tr+=`<span class="font-medium truncate max-w-[120px] block" title="${o.modelName}">${o.modelName}</span>`;
+                        else if(c.id==='req') tr+=`<span class="text-[11px] bg-slate-100 px-1.5 py-0.5 rounded border inline-block">${o.complexity||'-'}</span>`;
+                        else if(c.id==='dl') tr+=`<a href="${o.downloadLink}" target="_blank" class="text-blue-600 text-xs hover:underline flex items-center gap-1"><i class="fa-solid fa-link"></i>图纸</a>`;
+                        else if(c.id==='type') tr+=`<span class="text-[11px] px-1.5 py-0.5 rounded font-medium ${o.type==='付费'?'bg-purple-100 text-purple-700':'bg-green-100 text-green-700'}">${o.type}</span>`;
+                        else if(c.id==='rev') tr+=`<span class="font-mono font-bold text-blue-600">¥${(o.unitPrice||0).toFixed(2)}</span>`;
+                        else if(c.id==='cost') tr+=`
+                            <div class="flex items-center justify-end text-orange-600 font-mono">
+                                <span class="text-xs mr-1 opacity-50">¥</span>
+                                <input type="number" class="w-14 bg-transparent border-b border-orange-200 outline-none focus:border-orange-500 font-bold text-right" value="${o.costPrice||0}" onblur="window.updateCost('${o.id}', this.value)">
+                            </div>`;
+                        else if(c.id==='prof') tr+=`<span class="font-mono font-bold ${oProf>=0?'text-emerald-600':'text-red-600'}">¥${oProf.toFixed(2)}</span>`;
+                        else if(c.id==='status') tr+=`<span class="text-[11px] font-bold px-2 py-0.5 rounded-full inline-block ${stBadge}">${o.status}</span>`;
+                        else if(c.id==='farm') tr+=`<span class="text-xs">${o.farm||'-'}</span>`;
+                        else if(c.id==='track') tr+=`
+                            <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded px-2 py-1 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all w-28">
+                                <i class="fa-solid fa-truck ${o.tracking?'text-emerald-500':'text-amber-400'} text-[10px]"></i>
+                                <input type="text" class="w-full text-[11px] outline-none bg-transparent placeholder:text-slate-300" value="${o.tracking||''}" onblur="window.updateTracking('${o.id}', this.value)" placeholder="${o.tracking?'':'填单号...'}">
+                            </div>`;
+                        else if(c.id==='note') tr+=`<span class="text-xs text-slate-400 truncate max-w-[80px] block" title="${o.note}">${o.note||'-'}</span>`;
+                        else if(c.id==='act') tr+=`${!o.status.includes('运损') && !o.status.includes('退款') ? `<button onclick="window.reportDamage('${o.id}')" class="text-[10px] border border-red-200 text-red-500 px-2 py-0.5 rounded hover:bg-red-50">报损重打</button>` : '-'}`;
+                        tr += '</td>';
+                    });
+                    tr += '</tr>';
+                    return tr;
+                }).join('');
+            }
+
+            if(conf.showKPI && data.length>0) {
+                tfoot = `<tr>`;
+                activeCols.forEach((c, idx) => {
+                    if(idx===0) tfoot+=`<td class="font-bold ${getAlignClass(c.id)}">当前页合计</td>`;
+                    else if(c.id==='rev') tfoot+=`<td class="font-mono font-bold text-blue-600 text-right">¥${rev.toFixed(2)}</td>`;
+                    else if(c.id==='cost') tfoot+=`<td class="font-mono font-bold text-orange-600 text-right">¥${cost.toFixed(2)}</td>`;
+                    else if(c.id==='prof') tfoot+=`<td class="font-mono font-bold ${prof>=0?'text-emerald-600':'text-red-600'} text-right">¥${prof.toFixed(2)}</td>`;
+                    else tfoot+=`<td class="${getAlignClass(c.id)}"></td>`;
+                });
+                tfoot += `</tr>`;
+            }
+
+            return `
+            <div class="flex h-[750px] bg-[#0f172a] rounded-xl overflow-hidden shadow-2xl fade-in border border-slate-700">
+                
+                <!-- Inner Sidebar (React Port) -->
+                <aside class="w-56 bg-[#0f172a] text-slate-300 flex flex-col border-r border-slate-800">
+                    <div class="p-4 border-b border-slate-800 flex items-center gap-2">
+                        <div class="w-6 h-6 bg-blue-600 rounded flex items-center justify-center shadow-lg"><i class="fa-solid fa-shapes text-xs text-white"></i></div>
+                        <span class="font-bold text-sm text-white">未来工场数据看板</span>
+                    </div>
+                    <nav class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-4">
+                        <!-- 总控 -->
+                        <div>
+                            <div class="text-[10px] font-bold text-slate-500 uppercase mb-1.5 px-2">总控中心</div>
+                            <button onclick="window.switchFinanceTab('master')" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg transition-colors text-sm ${btnClass('master')}"><i class="fa-solid fa-database w-4 text-center"></i> 总表 (Master)</button>
+                            <button onclick="window.switchFinanceTab('paid')" class="w-full flex items-center gap-2 px-3 py-1.5 mt-1 rounded-lg transition-colors text-[13px] ml-1 ${btnClass('paid')}"><i class="fa-solid fa-dollar-sign w-4 text-center"></i> 财务营收 (付费)</button>
+                            <button onclick="window.switchFinanceTab('free')" class="w-full flex items-center gap-2 px-3 py-1.5 mt-0.5 rounded-lg transition-colors text-[13px] ml-1 ${btnClass('free')}"><i class="fa-solid fa-file-invoice w-4 text-center"></i> 财务支出 (免费)</button>
+                        </div>
+                        
+                        <!-- 农场1 -->
+                        <div>
+                            <div class="text-[10px] font-bold text-green-500 uppercase mb-1.5 px-2 mt-2">山西智博 (免费单)</div>
+                            <button onclick="window.switchFinanceTab('zhibo_all')" class="w-full flex justify-between items-center px-3 py-2 rounded-lg transition-colors text-sm ${btnClass('zhibo_all')}">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-print w-4 text-center"></i> 全部派单</span>
+                                <span class="bg-slate-800 text-[9px] px-1.5 py-0.5 rounded-full text-slate-400">${cntZbAll}</span>
+                            </button>
+                            <div class="pl-4 ml-4 border-l border-slate-700 space-y-1 mt-1">
+                                <button onclick="window.switchFinanceTab('zhibo_printing')" class="w-full flex justify-between items-center px-2 py-1 rounded transition-colors text-[12px] ${subBtnClass('zhibo_printing')}">
+                                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-spinner w-3 text-amber-500"></i> 待打印/发货</span><span class="font-mono">${cntZbPrt}</span>
+                                </button>
+                                <button onclick="window.switchFinanceTab('zhibo_shipped')" class="w-full flex justify-between items-center px-2 py-1 rounded transition-colors text-[12px] ${subBtnClass('zhibo_shipped')}">
+                                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast w-3 text-emerald-500"></i> 已回传物流</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 农场2 -->
+                        <div>
+                            <div class="text-[10px] font-bold text-purple-400 uppercase mb-1.5 px-2 mt-2">台州领科 (付费单)</div>
+                            <button onclick="window.switchFinanceTab('lingke_all')" class="w-full flex justify-between items-center px-3 py-2 rounded-lg transition-colors text-sm ${btnClass('lingke_all')}">
+                                <span class="flex items-center gap-2"><i class="fa-solid fa-print w-4 text-center"></i> 全部派单</span>
+                                <span class="bg-slate-800 text-[9px] px-1.5 py-0.5 rounded-full text-slate-400">${cntLkAll}</span>
+                            </button>
+                            <div class="pl-4 ml-4 border-l border-slate-700 space-y-1 mt-1">
+                                <button onclick="window.switchFinanceTab('lingke_printing')" class="w-full flex justify-between items-center px-2 py-1 rounded transition-colors text-[12px] ${subBtnClass('lingke_printing')}">
+                                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-spinner w-3 text-amber-500"></i> 待打印/发货</span><span class="font-mono">${cntLkPrt}</span>
+                                </button>
+                                <button onclick="window.switchFinanceTab('lingke_shipped')" class="w-full flex justify-between items-center px-2 py-1 rounded transition-colors text-[12px] ${subBtnClass('lingke_shipped')}">
+                                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast w-3 text-emerald-500"></i> 已回传物流</span>
+                                </button>
+                            </div>
+                        </div>
+                    </nav>
+                    <!-- Sidebar Footer -->
+                    <div class="p-3 border-t border-slate-800 bg-[#090e17] flex justify-between items-center">
+                        <span id="cloud-sync-status" class="text-[10px] text-slate-500 flex items-center gap-1"><i class="fa-solid fa-hard-drive"></i> 本地模式</span>
+                        <button onclick="window.clearAllData()" class="text-slate-600 hover:text-red-400 transition" title="清空全部数据"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                    </div>
+                </aside>
+
+                <!-- Inner Main Content -->
+                <div class="flex-1 flex flex-col bg-[#f4f7fb] overflow-hidden rounded-r-xl">
+                    
+                    <!-- Top Header Bar -->
+                    <header class="bg-white px-5 py-4 flex justify-between items-center border-b border-slate-200 flex-shrink-0">
+                        <div class="flex items-center gap-3">
+                            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-chart-simple text-blue-600"></i> ${conf.title}</h2>
+                            <div class="h-4 w-px bg-slate-300"></div>
+                            <span class="text-sm font-medium text-slate-500">${conf.sub}</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="window.openOrderModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3 py-1.5 rounded shadow-sm transition"><i class="fa-solid fa-file-circle-plus mr-1"></i>新建下单</button>
+                            <button onclick="document.getElementById('csvInput').click()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-1.5 rounded shadow-sm transition"><i class="fa-solid fa-file-import mr-1"></i>批量导入</button>
+                            ${conf.showKPI ? `<button onclick="window.syncBackend()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded shadow-sm transition"><i class="fa-solid fa-truck-fast mr-1"></i>同步发货状态</button>` : ''}
+                        </div>
+                    </header>
+
+                    <!-- Main View Area -->
+                    <div class="flex-1 p-5 overflow-hidden flex flex-col">
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex-1 flex flex-col overflow-hidden">
+                            
+                            <!-- Internal Table Header + KPIs -->
+                            <div class="p-4 border-b border-slate-100 flex-shrink-0">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="font-bold text-slate-700 flex items-center gap-2 text-[15px]">
+                                        <i class="fa-solid fa-layer-group text-blue-500"></i> 详细清单
+                                        <span class="bg-slate-100 text-slate-500 text-xs px-2 py-0.5 rounded border font-normal">共 ${data.length} 条</span>
+                                    </h3>
+                                    <button onclick="window.exportReport()" class="flex items-center gap-1 text-xs font-medium text-white px-3 py-1.5 rounded shadow-sm transition ${fTab.includes('printing')?'bg-amber-600 hover:bg-amber-700':'bg-emerald-600 hover:bg-emerald-700'}">
+                                        <i class="fa-solid ${fTab.includes('printing')?'fa-share-nodes':'fa-file-excel'}"></i> ${fTab.includes('printing')?'导出派单表':'导出 Excel'}
+                                    </button>
+                                </div>
+
+                                ${conf.showKPI ? `
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="bg-blue-50 border border-blue-100 rounded-lg p-3 flex justify-between items-center">
+                                        <div><div class="text-[10px] text-blue-600/70 font-bold mb-0.5 uppercase tracking-wide">订单总金额 (营收)</div><div class="text-xl font-bold font-mono text-blue-600">¥${rev.toFixed(2)}</div></div>
+                                        <div class="bg-white/80 p-2 rounded-full text-blue-500"><i class="fa-solid fa-wallet"></i></div>
+                                    </div>
+                                    <div class="bg-orange-50 border border-orange-100 rounded-lg p-3 flex justify-between items-center">
+                                        <div><div class="text-[10px] text-orange-600/70 font-bold mb-0.5 uppercase tracking-wide">支付给农场 (成本)</div><div class="text-xl font-bold font-mono text-orange-600">¥${cost.toFixed(2)}</div></div>
+                                        <div class="bg-white/80 p-2 rounded-full text-orange-500"><i class="fa-solid fa-coins"></i></div>
+                                    </div>
+                                    <div class="${prof>=0?'bg-emerald-50 border-emerald-100':'bg-red-50 border-red-100'} rounded-lg p-3 flex justify-between items-center">
+                                        <div><div class="text-[10px] ${prof>=0?'text-emerald-600/70':'text-red-600/70'} font-bold mb-0.5 uppercase tracking-wide">预估净利润</div><div class="text-xl font-bold font-mono ${prof>=0?'text-emerald-600':'text-red-600'}">¥${prof.toFixed(2)}</div></div>
+                                        <div class="bg-white/80 p-2 rounded-full ${prof>=0?'text-emerald-500':'text-red-500'}"><i class="fa-solid fa-piggy-bank"></i></div>
+                                    </div>
+                                </div>` : ''}
+                            </div>
+
+                            <!-- Real Table -->
+                            <div class="flex-1 overflow-auto bg-white">
+                                <table class="w-full text-left data-table">
+                                    <thead><tr>${ths}</tr></thead>
+                                    <tbody class="divide-y divide-slate-100">${tbody}</tbody>
+                                    ${tfoot ? `<tfoot class="bg-slate-50 sticky bottom-0 shadow-[0_-1px_0_#e2e8f0] z-10">${tfoot}</tfoot>` : ''}
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>`;
+        }
+
+        // 全局视图刷新
+        window.refreshActiveView = function() {
+            const container = document.getElementById('content-container');
+            const mainTab = window.state.activeMainTab;
+            
+            if (mainTab === 'finance') {
+                container.innerHTML = generateFinanceDashboardHTML();
+                container.classList.remove('p-8'); // 去除内部 padding 让子面板完全贴合
+                container.classList.add('p-0');
+            } else {
+                container.classList.remove('p-0');
+                container.classList.add('p-8');
+                container.innerHTML = staticDocs[mainTab]?.html || '';
+            }
+        };
+
+        // DOM Loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.switchMainTab('strategy'); // 默认展示宏观策略，点击第6个Tab进入实操后台
+        });
+    </script>
+</body>
+</html>
